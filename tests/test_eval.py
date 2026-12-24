@@ -2,12 +2,14 @@
 Unit tests for DecisionBench automated evaluation and leaderboard generator.
 """
 
+import ast
 import os
+import pathlib
 import tempfile
 import unittest
 from reflex.eval import evaluate_backend, generate_leaderboard
 from reflex.client import Reflex
-from benchmarks.decision_bench import BENCHMARK_CASES
+from reflex.bench_cases import BENCHMARK_CASES
 
 
 class TestDecisionBenchEval(unittest.TestCase):
@@ -46,6 +48,24 @@ class TestDecisionBenchEval(unittest.TestCase):
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
+
+    def test_package_does_not_import_unshipped_folders(self):
+        """These folders are excluded from the wheel, so importing them crashes pip installs."""
+        unshipped = {"benchmarks", "examples", "tests", "packages", "reflex_c"}
+        root = pathlib.Path(__file__).resolve().parent.parent
+        offenders = []
+        for package in ("reflex", "instinct"):
+            for path in (root / package).rglob("*.py"):
+                for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                    if isinstance(node, ast.Import):
+                        names = [alias.name for alias in node.names]
+                    elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                        names = [node.module or ""]
+                    else:
+                        continue
+                    if any(name.split(".")[0] in unshipped for name in names):
+                        offenders.append(f"{path.relative_to(root)}:{node.lineno}")
+        self.assertEqual(offenders, [])
 
 
 if __name__ == "__main__":

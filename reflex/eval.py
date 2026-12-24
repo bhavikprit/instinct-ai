@@ -14,7 +14,7 @@ from reflex.client import Reflex
 from reflex.backends.local import LocalEngine
 from reflex.embeddings import PureSemanticEngine
 from reflex.rlcd.loss import brier_score, expected_calibration_error
-from benchmarks.decision_bench import BENCHMARK_CASES
+from reflex.bench_cases import BENCHMARK_CASES
 
 
 def evaluate_backend(rx: Reflex) -> Dict[str, Any]:
