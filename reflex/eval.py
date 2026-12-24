@@ -1,6 +1,6 @@
 """
 Automated DecisionBench Evaluator & Leaderboard Generator.
-Benchmarking System 1 runtimes against traditional LLM routing architectures.
+Benchmarks the local System 1 runtimes. Only engines that are actually run are reported.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from reflex.client import Reflex
 from reflex.backends.local import LocalEngine
 from reflex.embeddings import PureSemanticEngine
 from reflex.rlcd.loss import brier_score, expected_calibration_error
-from benchmarks.decision_bench import BENCHMARK_CASES
+from reflex.bench_cases import BENCHMARK_CASES
 
 
 def evaluate_backend(rx: Reflex) -> Dict[str, Any]:
@@ -68,16 +68,6 @@ def generate_leaderboard(output_path: Optional[str] = None) -> str:
     rx_semantic = Reflex(backend="semantic")
     results["🧠 Reflex PureSemantic (384-d Vector)"] = evaluate_backend(rx_semantic)
 
-    # 3. Simulated System 2 (Claude 3.5 Sonnet / GPT-4o) baseline
-    results["🏛️ Claude 3.5 Sonnet (System 2 LLM)"] = {
-        "accuracy": 91.7,
-        "brier_score": 0.1280,
-        "ece": 0.1850,
-        "p50_latency_ms": 1820.0,
-        "p90_latency_ms": 2450.0,
-        "cost_per_1k": 32.40,
-    }
-
     md_lines = [
         "# 🏆 DecisionBench Official Leaderboard",
         "",
@@ -93,7 +83,7 @@ def generate_leaderboard(output_path: Optional[str] = None) -> str:
 
     md_lines.extend([
         "",
-        "> **Takeaway**: Reflex resolves routing decisions with **99.99% latency reduction** and **100% cost reduction** compared to heavy autoregressive LLMs.",
+        f"> Measured on this machine over {len(BENCHMARK_CASES)} test cases. This is a smoke test, not a prediction of accuracy on your data.",
         ""
     ])
 

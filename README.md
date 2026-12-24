@@ -373,30 +373,36 @@ result = rx.evaluate(
     }
 )
 
-print(f"Probability: {result['urgent_refund'].probability:.2f}")  # -> 0.85+
+print(f"Probability: {result['urgent_refund'].probability:.2f}")  # -> 0.83
 print(f"Department:  {result['department'].selected}")           # -> billing_support
 print(f"Latency:     {result.latency_ms} ms")                    # -> ~0.08 ms!
 ```
 
 ---
 
-## 📊 DecisionBench Standardized Benchmark & Leaderboard
+## 📊 DecisionBench Benchmark
 
-Run the standardized benchmark testing calibration (ECE), Brier score, and latency across backends:
+DecisionBench is a small smoke test: 12 hand-written yes/no cases covering infrastructure, security, billing, support and prompt injection. It is useful for catching regressions. It is too small to predict accuracy on your data.
 
 ```bash
-# Run CLI benchmark and generate markdown leaderboard table
-instinct benchmark --samples 50 --output leaderboard.md
+# Run the benchmark and export a Markdown report
+instinct benchmark --output leaderboard.md
 ```
 
-### Example DecisionBench Output:
-| Rank | Engine / Model | Latency P50 | Accuracy | Cost / 1k Decisions | Zero-Dep |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 🥇 | **Reflex LocalEngine** | **0.02 ms** | **94.0%** | **$0.00** | **Yes** |
-| 🥈 | **Reflex SemanticEngine** | **0.09 ms** | **92.0%** | **$0.00** | **Yes** |
-| 🥉 | **Reflex ONNX Engine** | **3.80 ms** | **96.5%** | **$0.00** | No (ONNX) |
-| 4 | GPT-4o-mini (Cloud) | 840.00 ms | 95.0% | $0.15 | Cloud |
-| 5 | Claude 3.5 Sonnet | 1,850.00 ms | 97.2% | $3.00 | Cloud |
+### Measured results
+| Engine | Accuracy | Brier score | ECE | Latency P50 | Cost / 1k decisions |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **LocalEngine** (rules and keywords) | 66.7% (8/12) | 0.1405 | 0.2425 | ~0.01 ms | $0.00 |
+| **PureSemanticEngine** (384-d vectors) | 66.7% (8/12) | 0.2317 | 0.1980 | ~0.11 ms | $0.00 |
+| **NativeCEngine** (C99, 384-d vectors) | 66.7% (8/12) | 0.2317 | 0.1980 | ~0.02 ms | $0.00 |
+
+*Measured in December 2026 on macOS with Python 3.9, at a 0.5 decision threshold. Lower is better for Brier score and ECE. Always answering "yes" would score 58.3% on this set. Latency varies by machine.*
+
+**How to read this**
+- The local engines are a fast, free first pass. They are not a replacement for an LLM on accuracy.
+- Use them for clear-cut cases, and escalate uncertain ones to a larger model.
+- Test on your own labelled examples before relying on them in production.
+- The ONNX engine and cloud models are not listed because they have not been measured on this benchmark.
 
 ---
 
