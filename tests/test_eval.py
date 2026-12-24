@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from reflex.eval import evaluate_backend, generate_leaderboard
 from reflex.client import Reflex
+from benchmarks.decision_bench import BENCHMARK_CASES
 
 
 class TestDecisionBenchEval(unittest.TestCase):
@@ -26,7 +27,10 @@ class TestDecisionBenchEval(unittest.TestCase):
         self.assertIn("# 🏆 DecisionBench Official Leaderboard", report)
         self.assertIn("Reflex Local", report)
         self.assertIn("Reflex PureSemantic", report)
-        self.assertIn("Claude 3.5 Sonnet", report)
+        # Only engines that were actually run may appear in the report.
+        self.assertNotIn("Claude", report)
+        self.assertNotIn("GPT", report)
+        self.assertIn(f"{len(BENCHMARK_CASES)} test cases", report)
         self.assertIn("|", report)
 
     def test_generate_leaderboard_file_export(self):

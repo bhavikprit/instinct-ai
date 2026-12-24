@@ -402,7 +402,7 @@ instinct benchmark --output leaderboard.md
 - The local engines are a fast, free first pass. They are not a replacement for an LLM on accuracy.
 - Use them for clear-cut cases, and escalate uncertain ones to a larger model.
 - Test on your own labelled examples before relying on them in production.
-- The ONNX engine and cloud models are not listed because they have not been measured on this benchmark. The Claude row printed by `instinct benchmark` is a fixed placeholder, not a measured result.
+- The ONNX engine and cloud models are not listed because they have not been measured on this benchmark.
 
 ---
 
