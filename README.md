@@ -443,7 +443,7 @@ instinct repl
 ```
 
 ```text
-⚡ Reflex Interactive System 1 Shell (v0.2.0)
+⚡ Reflex Interactive System 1 Shell (v0.2.1)
 Backend: semantic | Type /help for commands, exit to quit.
 
 reflex (semantic)> Database connection pool exhausted!

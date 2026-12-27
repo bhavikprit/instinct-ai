@@ -439,7 +439,7 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         norm_path = self.path.split("?")[0]
         if norm_path in ("/healthz", "/health"):
-            self._send_json(200, {"status": "healthy", "service": "reflex-gateway", "version": "0.2.0"})
+            self._send_json(200, {"status": "healthy", "service": "reflex-gateway", "version": "0.2.1"})
         elif norm_path in ("/v1/gateway/stats", "/stats"):
             self._send_json(200, self.metrics.to_dict())
         elif norm_path in ("/v1/kv/stats", "/kv/stats"):
@@ -1020,7 +1020,7 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
 
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "Reflex-AI-Envoy/0.2.0",
+            "User-Agent": "Reflex-AI-Envoy/0.2.1",
         }
         if api_key:
             if not api_key.startswith("Bearer "):
@@ -1105,7 +1105,7 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Reflex-Runtime", "reflex-gateway/0.2.0")
+        self.send_header("X-Reflex-Runtime", "reflex-gateway/0.2.1")
         if extra_headers:
             for k, v in extra_headers.items():
                 self.send_header(k, v)

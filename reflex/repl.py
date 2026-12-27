@@ -40,7 +40,7 @@ def start_repl(initial_backend: str = "semantic"):
     rx = Reflex(backend=current_backend)
     guard = GuardrailSuite()
 
-    print(f"\n{CYAN}⚡ Reflex Interactive System 1 Shell (v0.2.0){RESET}")
+    print(f"\n{CYAN}⚡ Reflex Interactive System 1 Shell (v0.2.1){RESET}")
     print(f"Backend: {GREEN}{current_backend}{RESET} | Type {YELLOW}/help{RESET} for commands, {YELLOW}exit{RESET} to quit.\n")
 
     while True:

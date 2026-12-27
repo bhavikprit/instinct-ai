@@ -149,7 +149,7 @@ class OpenTelemetryTracer:
                     },
                     "scopeSpans": [
                         {
-                            "scope": {"name": "reflex.tracer", "version": "0.2.0"},
+                            "scope": {"name": "reflex.tracer", "version": "0.2.1"},
                             "spans": [span.to_otlp_dict() for span in self.spans],
                         }
                     ],

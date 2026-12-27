@@ -8,7 +8,7 @@ import unittest
 class TestInstinctNamespace(unittest.TestCase):
     def test_import_instinct_core(self):
         import instinct
-        self.assertEqual(instinct.__version__, "0.2.0")
+        self.assertEqual(instinct.__version__, "0.2.1")
 
         from instinct import Instinct, Reflex, Noul, Choice, Score, DecisionResult
         self.assertTrue(callable(Instinct))
@@ -56,7 +56,7 @@ class TestInstinctNamespace(unittest.TestCase):
 
     def test_backward_compatibility_reflex(self):
         import reflex
-        self.assertEqual(reflex.__version__, "0.2.0")
+        self.assertEqual(reflex.__version__, "0.2.1")
 
         rx = reflex.Reflex(backend="local")
         res_rx = rx.evaluate("test", {"q": reflex.Noul("Is this a test?")})
