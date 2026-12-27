@@ -1,7 +1,7 @@
 """
 FastToolRouter: Instant sub-2ms Function Calling and Tool Selection.
 Prunes 20+ candidate tools to the top 1-2 relevant tools before calling expensive LLMs,
-slashing prompt tokens by 80% and eliminating tool hallucinations.
+so only the selected tool definitions go into the prompt.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
 Reflex Example 6: Fast Tool Routing & Function Calling Pruning
-Prunes 12+ candidate tools to the top 2 in <2ms, slashing prompt tokens by 80%.
+Prunes 12 candidate tools to the top 2 in <2ms, so only 2 tool definitions go into the prompt.
 """
 
 import sys, os
@@ -43,5 +43,5 @@ for query in test_queries:
     names = [t["function"]["name"] for t in pruned]
     print(f"Query:  '{query}'")
     print(f"Top 2 Pruned Tools: {names}")
-    print(f"Token Reduction:   {(1.0 - (len(pruned) / len(SAMPLE_OPENAI_TOOLS))) * 100:.0f}%")
+    print(f"Tools removed:     {(1.0 - (len(pruned) / len(SAMPLE_OPENAI_TOOLS))) * 100:.0f}%")
     print("-" * 55)

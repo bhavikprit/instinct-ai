@@ -81,7 +81,7 @@ result = ins.evaluate(
     }
 )
 
-# Access typed primitives (Zero schema hallucinations)
+# Access typed results (Python objects, so there is no JSON to parse)
 print(f"Refund Requested? -> {result['is_refund'].probability:.3f}")
 print(f"Target Queue      -> {result['target_queue'].selected}")
 print(f"Latency           -> {result.latency_ms} ms (Cost: ${result.cost_usd})")
@@ -144,8 +144,8 @@ res = client.chat.completions.create(
 )
 
 # 2. Pre-Flight Security Interception (<1ms):
-# Injections and PII leaks are blocked at the gateway with 400 Bad Request
-# saving 100% of upstream tokens!
+# Injections and PII leaks that the guardrails detect get 400 Bad Request,
+# so those requests never reach the upstream model.
 
 # 3. Inspect Financial ROI Telemetry:
 # curl http://127.0.0.1:8080/v1/gateway/stats
@@ -279,7 +279,7 @@ from instinct.integrations.ollama import OllamaDualBrain
 # Reflex routes at the spinal cord; Ollama (Llama 3.2 / Qwen) awakens only on doubt
 brain = OllamaDualBrain(model="llama3.2", epistemic_threshold=0.85)
 
-# High-confidence: Resolved by Reflex in <1ms (Ollama is NEVER called, saving 100% compute)
+# High-confidence: Resolved by Reflex in <1ms (Ollama is not called)
 res = brain.chat(
     prompt="Critical alert: Database storage volume at 99.9%!",
     noul_question="Is this a P0 critical incident?"
@@ -323,7 +323,7 @@ pruned_tools = FastToolRouter.filter_openai_tools(
     top_k=2              # Prunes to top 2 relevant tools
 )
 
-# Slashes prompt token costs by up to 80% and eliminates tool hallucination!
+# Only the 2 selected tool definitions are sent, so the prompt is shorter
 response = client.chat.completions.create(
     model="gpt-4o",
     messages=[{"role": "user", "content": "What is 4829 multiplied by 819?"}],
@@ -978,7 +978,11 @@ instinct ipc stats --socket /tmp/reflex.sock --shm-name reflex_ring
 
 ## ⚡ Hardware-Accelerated SIMD Kernel & Quantization (`reflex.simd`)
 
-Accelerate local vector operations and `.reflex` model evaluations up to **37x faster** with zero external dependencies using hardware-native ARM NEON and x86_64 AVX2/FMA vector instructions alongside INT8, 4-bit nibble, and 1-bit binary Hamming distance quantization:
+Vector operations for embeddings and `.reflex` models, with INT8, 4-bit nibble and 1-bit binary (Hamming distance) quantization and zero external dependencies. The native C engine runs them on ARM NEON or x86_64 AVX2/FMA instructions.
+
+> **The PyPI package does not include the native engine.** After a plain `pip install`, these functions run in pure Python, without SIMD. To use the native engine, clone this repository, run `make -C reflex_c all`, and work from the repository's root folder.
+
+Measured with `instinct simd benchmark` and the native engine: about 13x pure Python for 32-bit vectors and about 27x for 1-bit vectors. *(Median of 5 runs on one x86_64 cloud machine, Intel Xeon 2.1 GHz, Python 3.13, December 2026. Speed varies by machine, so run it on yours.)*
 
 ```python
 from instinct import SemanticVectorEncoder
@@ -990,16 +994,16 @@ encoder = SemanticVectorEncoder()
 # 1. 1-Bit Binary Embedding (32x compression -> 48 bytes per vector!)
 query_bin = encoder.encode_binary("Root access exploit attempt on port 22")
 doc_bin = encoder.encode_binary("Unauthorized SSH brute-force assault")
-sim = simd.binary_similarity_384(query_bin, doc_bin)  # Evaluated in <250ns via POPCOUNT!
+sim = simd.binary_similarity_384(query_bin, doc_bin)  # Hamming distance on 48 bytes
 
 # 2. INT8 Symmetric Quantization (4x compression -> 384 bytes per vector)
 q1, s1 = encoder.encode_quantized_i8("Credit card refund requested")
 q2, s2 = encoder.encode_quantized_i8("Issue a customer invoice chargeback")
-dot = simd.dot_product_i8(q1, s1, q2, s2)             # Evaluated in <550ns!
+dot = simd.dot_product_i8(q1, s1, q2, s2)             # INT8 dot product
 
 # 3. Model Weight Quantization
 model = compiler.compile(spec).quantize("int8")
-result = model.predict("Suspicious payload")          # Sub-100µs decision latency!
+result = model.predict("Suspicious payload")          # Uses the INT8 weights
 ```
 
 ### CLI SIMD Diagnostics & Microsecond Benchmark:
@@ -1126,7 +1130,7 @@ instinct index benchmark --nodes 10000 --dim 384 --queries 100 --k 5
    - [x] 100% offline `OllamaDualBrain` local agent bridge
  - [x] **Phase 7: Fast Tool Router & Quantization Tooling**
    - [x] Sub-2ms `FastToolRouter` for dynamic function calling pruning
-   - [x] Slashes prompt tokens by up to 80% with native OpenAI support
+   - [x] Sends only the selected tool definitions, with native OpenAI support
    - [x] `reflex.export` INT8 dynamic quantization and temperature scaling
  - [x] **Phase 8: Production Microservice & Prometheus Telemetry**
    - [x] Multi-threaded REST gateway (`instinct serve-api --port 8000`)
@@ -1175,7 +1179,7 @@ instinct index benchmark --nodes 10000 --dim 384 --queries 100 --k 5
    - [x] WebAssembly compatibility (`wasm32-unknown-unknown` / `wasm32-wasi`)
  - [x] **Phase 18: Production AI Envoy Gateway & Dynamic Cost Arbitrage**
    - [x] Zero-dependency OpenAI-compatible reverse proxy with multi-tier semantic deduplication (<1ms L1/L2)
-   - [x] Pre-flight security guardrail interception with 400 Bad Request saving 100% downstream tokens
+   - [x] Pre-flight security guardrail interception with 400 Bad Request, before any upstream call
    - [x] High-throughput `InstinctGatewayServer` & `ThreadingHTTPServer` with connection pooling
    - [x] Real-time financial ROI, token savings, and latency telemetry (`GET /v1/gateway/stats`)
    - [x] Production CLI flags (`instinct gateway --cache-ttl 3600 --similarity-threshold 0.95`)
@@ -1189,7 +1193,7 @@ instinct index benchmark --nodes 10000 --dim 384 --queries 100 --k 5
    - [x] Zero-dependency image parsing (pure-Python PNG chunk decoding, scanline unfiltering, PPM, BMP)
    - [x] Perceptual Difference Hashing (`dHash` / `aHash`) and structural visual feature extraction
    - [x] Typed visual decision primitives (`rx.visual_choice`, `rx.visual_noul`) with sub-millisecond execution
-   - [x] Multimodal base64 image deduplication in AI Envoy Gateway saving 100% downstream vision tokens
+   - [x] Multimodal base64 image deduplication in AI Envoy Gateway (repeated requests are answered from the cache)
    - [x] End-to-end demonstration (`examples/20_multimodal_visual_decisions.py`) and 149-test verification
  - [x] **Phase 21: Autonomous Canary Deployment & Decision Shadowing (`reflex.shadow`)**
    - [x] Zero-latency asynchronous shadowing of candidate decision heads in background worker threads
