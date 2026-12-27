@@ -913,6 +913,10 @@ def main():
             dt_bin = time.perf_counter() - t0
             ns_bin = (dt_bin / iterations) * 1e9
 
+            if not simd.features.native_lib_loaded:
+                print("Native C engine not found, so every row below runs in pure Python.")
+                print("To build it, run this in the repository: make -C reflex_c all\n")
+
             headers = f"{'Kernel Mode':<26} | {'Latency (ns)':<14} | {'Throughput':<16} | {'Memory (bytes)':<14}"
             print(headers)
             print("-" * 75)
@@ -1030,7 +1034,6 @@ def main():
             print("=" * 65 + "\n")
         elif args.index_action == "benchmark":
             import random
-            import time
             print("\n" + "=" * 65)
             print(f"⚡ Reflex HNSW Zero-Dependency Vector Index Benchmark")
             print("=" * 65)
@@ -1130,7 +1133,6 @@ def main():
             print("=" * 65 + "\n")
         elif args.pq_action == "benchmark":
             import random
-            import time
             print("\n" + "=" * 65)
             print(f"⚡ Reflex Product Quantization (PQ & ADC) Memory Benchmark")
             print("=" * 65)
@@ -1244,7 +1246,6 @@ def main():
                 sys.exit(1)
         elif args.ivfpq_action == "benchmark":
             import random
-            import time
             print("\n" + "=" * 65)
             print("⚡ Reflex Inverted File Product Quantization (IVF-PQ) Benchmark")
             print("=" * 65)

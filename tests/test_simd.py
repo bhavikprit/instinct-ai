@@ -5,11 +5,15 @@ Verifies CPU feature detection, FP32 SIMD dot products, INT8 symmetric quantizat
 Zero external dependencies (Python standard library only).
 """
 
+import io
 import math
 import os
+import sys
 import unittest
+from unittest.mock import patch
 
 from reflex import SemanticVectorEncoder, PromptSpec, InstinctCompiler
+from reflex.cli import main
 from reflex.embeddings import cosine_similarity
 from reflex.simd import (
     SimdEngine,
@@ -238,6 +242,28 @@ class TestEncoderAndModelIntegration(unittest.TestCase):
         # Quantized prediction should match
         res_int8 = model.predict("Production cluster is down and database is corrupted!")
         self.assertEqual(res_int8.decisions["choice"].selected, "critical")
+
+
+class TestSimdBenchmarkCommand(unittest.TestCase):
+    """Runs `instinct simd benchmark`, the speed test in the README, through the real CLI."""
+
+    def run_benchmark(self, native: bool) -> str:
+        out = io.StringIO()
+        argv = ["instinct", "simd", "benchmark", "--iterations", "10"]
+        features = get_simd_engine().features
+        with patch.object(features, "native_lib_loaded", native):
+            with patch("sys.stdout", out), patch.object(sys, "argv", argv):
+                main()
+        return out.getvalue()
+
+    def test_prints_both_speedups(self):
+        text = self.run_benchmark(native=True)
+        self.assertIn("FP32 SIMD Speedup", text)
+        self.assertIn("1-Bit Hamming Speedup", text)
+        self.assertNotIn("Native C engine not found", text)
+
+    def test_says_when_native_engine_is_missing(self):
+        self.assertIn("Native C engine not found", self.run_benchmark(native=False))
 
 
 if __name__ == "__main__":
